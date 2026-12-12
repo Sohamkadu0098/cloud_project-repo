@@ -1,0 +1,22 @@
+@'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hybrid Cloud Infrastructure</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f0f14; color: #f4f4f6; text-align: center; padding: 60px; }
+    .card { max-width: 600px; margin: auto; background: #1a1a24; border: 1px solid #6d28d9; border-radius: 12px; padding: 32px; }
+    h1 { color: #a855f7; }
+    .badge { display: inline-block; margin-top: 12px; padding: 6px 14px; background: #2e1065; border-radius: 999px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hybrid Cloud CI/CD Live</h1>
+    <p>Public AWS EC2 (Nginx) &rarr; Tailscale Tunnel &rarr; Private Kali VM (Docker)</p>
+    <div class="badge">Deployed via Self-Hosted Jenkins | Version 1.0</div>
+  </div>
+</body>
+</html>
+'@ | Set-Content -Encoding UTF8 index.html
