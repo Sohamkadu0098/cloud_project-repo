@@ -1,19 +1,33 @@
-# Hybrid Cloud Setup (Cloud Computing Project)
+# Secure Hybrid Cloud Infrastructure with Self-Hosted CI/CD
 
-This repo is for my Cloud Computing project where I'm building a hybrid cloud setup from scratch�meaning no direct deployment platforms like Vercel or Firebase, no Kubernetes on the public side, and no GitHub Actions for CI/CD.
+A hybrid cloud deployment linking a public AWS EC2 reverse proxy to a private local Kali Linux VM over an encrypted Tailscale mesh tunnel, automated with self-hosted Jenkins and Docker.
 
-## What I'm Building
-The idea is to split the system into a public-facing server and a private local server that talk to each other securely:
+## Architecture
 
-- **Public Cloud (AWS EC2):** A raw Ubuntu Server instance where I'll manually configure Nginx as a reverse proxy and manage inbound/outbound traffic using editable AWS Security Groups.
-- **Private Cloud (Local VM):** Running Kali Linux on VMware Workstation (hypervisor) to host isolated Docker containers and keep internal services off the public internet.
-- **CI/CD Pipeline:** Setting up a self-hosted Jenkins pipeline on the private side so code pushes automatically run tests and deploy updates without manual uploads.
-- **Firewalls & Security:** Using both AWS Security Groups (public) and UFW (private) so firewall rules can be edited and tested live.
 
-## Progress Log
-- [x] Launched AWS EC2 Ubuntu instance and configured initial SSH/HTTP firewall rules
-- [x] Verified remote SSH access using `.pem` key pair
-- [ ] Install and configure Nginx reverse proxy on EC2
-- [ ] Connect public EC2 server and private Kali VM over a private tunnel
-- [ ] Set up Docker, UFW firewall rules, and self-hosted Jenkins pipeline
-- [ ] Add demo web app and automated server health tests
+Developer (git push) ──▶ GitHub ──▶ Self-Hosted Jenkins (Kali VM) ──▶ Docker Container (:5000)
+                                                                              ▲
+Public User ──▶ AWS EC2 Nginx Reverse Proxy (Port 80) ──▶ Tailscale Tunnel ───┘
+
+
+
+Tech Stack
+Public Cloud Edge: AWS EC2 (Ubuntu) + Nginx Reverse Proxy
+
+Private Network Tunnel: Tailscale (WireGuard-based encrypted mesh VPN)
+
+Private Compute Node: Local Kali Linux VM behind UFW firewall
+
+Containerization: Docker (nginx:alpine)
+
+CI/CD Automation: Self-hosted Jenkins (systemd service) with Poll SCM (* * * * *)
+
+Automated Deployment Flow
+Code changes in index.html or Dockerfile are pushed to the main branch.
+
+Jenkins polls GitHub every minute, detects the new commit, and triggers the Jenkinsfile pipeline.
+
+Jenkins builds a fresh hybrid-web:latest Docker image, runs an automated content verification test, and swaps the running private-web container on port 5000.
+
+Public traffic hitting the AWS EC2 IP immediately serves the updated container without manual intervention on either server.
+
